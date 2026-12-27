@@ -1,4 +1,3 @@
-
 import streamlit as st
 from pypdf import PdfReader
 from google import genai
@@ -21,9 +20,12 @@ If the answer is not in the document, say 'Not found in the document'.
 
 Question: {question}"""
         try:
-            client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+            client = genai.Client(
+                api_key=st.secrets["GEMINI_API_KEY"],
+                http_options={"api_version": "v1beta"},
+            )
             reply = client.models.generate_content(
-                model="gemini-flash-latest", contents=prompt
+                model="gemini-3.5-flash", contents=prompt
             )
             st.subheader("Answer")
             st.write(reply.text)
