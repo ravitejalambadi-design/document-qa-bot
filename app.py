@@ -1,5 +1,3 @@
-
-import re
 import streamlit as st
 from pypdf import PdfReader
 
@@ -25,3 +23,4 @@ if file:
         else:
             st.subheader(f"Best match: page {best + 1}")
             st.text(pages[best][:1500])
+
