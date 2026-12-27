@@ -1,11 +1,7 @@
 
-import re
 import streamlit as st
 from pypdf import PdfReader
-
-def words(text):
-    skip = {"the", "is", "a", "an", "of", "to", "in", "what", "how", "for", "and", "are", "my"}
-    return set(re.findall(r"\w+", text.lower())) - skip
+from google import genai
 
 st.title("Document Q&A")
 file = st.file_uploader("Upload a PDF", type="pdf")
@@ -16,19 +12,20 @@ if file:
     question = st.text_input("Ask a question and press Enter")
 
     if question:
-        q = words(question)
-        best_score, best_page, answer = 0, 0, ""
-        for number, page in enumerate(pages, start=1):
-            lines = page.splitlines()
-            for i, line in enumerate(lines):
-                score = len(q & words(line))
-                if score > best_score:
-                    best_score, best_page = score, number
-                    answer = "\n".join(lines[i:i + 6])
+        document = "\n\n".join(f"[Page {n}]\n{t}" for n, t in enumerate(pages, 1))
+        prompt = f"""Answer using only the document below.
+Give a short, direct answer, then 'Page: <number>'.
+If the answer is not in the document, say 'Not found in the document'.
 
-        if best_score == 0:
-            st.warning("No matching answer found.")
-        else:
+{document}
+
+Question: {question}"""
+        try:
+            client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+            reply = client.models.generate_content(
+                model="gemini-flash-latest", contents=prompt
+            )
             st.subheader("Answer")
-            st.text(answer)
-            st.caption(f"Source: page {best_page}")
+            st.write(reply.text)
+        except Exception as error:
+            st.error(f"Could not get an answer: {error}")
