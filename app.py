@@ -2,7 +2,7 @@ import streamlit as st
 from pypdf import PdfReader
 from google import genai
 
-st.title("Document Q&A")
+st.title("Ravi pdf assistant")
 file = st.file_uploader("Upload a PDF", type="pdf")
 
 if file:
